@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+**/.env*
+.photo-review
+assets
+dress*
+client
+server
+shared
+tests
+docs
+*.log
+*.tsbuildinfo

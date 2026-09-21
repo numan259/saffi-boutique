@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["client/src/**/*", "shared/**/*", "server/**/*"],
+  "exclude": ["node_modules"],
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "paths": { "@/*": ["./client/src/*"], "@shared/*": ["./shared/*"] }
+  }
+}
