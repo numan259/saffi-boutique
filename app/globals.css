@@ -352,6 +352,7 @@ h3 {
 }
 .hero-art {
   position: relative;
+  min-width: 0;
   min-height: 540px;
   padding: 30px 0 42px 30px;
 }
@@ -1811,7 +1812,7 @@ textarea {
 
 @media (max-width: 900px) {
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 34px;
     padding-top: 67px;
   }
@@ -1901,6 +1902,9 @@ textarea {
   }
   .hero-art::before {
     width: 90%;
+  }
+  .hero-art::after {
+    right: 0;
   }
   .hero-art-label {
     left: 24px;
@@ -2116,7 +2120,8 @@ textarea {
     margin-bottom: 31px;
   }
   .order-heading h1 {
-    font-size: 55px;
+    font-size: clamp(2rem, 10vw, 3.125rem);
+    overflow-wrap: anywhere;
   }
   .order-progress {
     margin-top: 30px;
@@ -2129,7 +2134,7 @@ textarea {
   .order-summary {
     position: static;
     display: grid;
-    grid-template-columns: 90px 1fr;
+    grid-template-columns: 90px minmax(0, 1fr);
     gap: 15px;
   }
   .order-summary .product-swatch {
@@ -2334,12 +2339,15 @@ body {
   padding: 0.75rem;
 }
 .filter-button,
-.menu-button,
 .unit-toggle button {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+.menu-button {
+  min-height: 44px;
+  min-width: 44px;
 }
 .filter-button {
   font-size: 0.875rem;

@@ -158,7 +158,7 @@ export function OrderForm({ product }: { product: Product }) {
           Your enquiry is saved even if WhatsApp does not open. Keep your
           reference.
         </p>
-        <pre className="whitespace-pre-wrap border p-4">
+        <pre className="order-review border">
           {confirmation.summary}
         </pre>
       </section>
