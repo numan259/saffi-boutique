@@ -3,11 +3,16 @@ import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import type { Product } from "@/lib/types";
 import { ProductVisual } from "@/components/catalogue/product-card";
-import { money, site, paymentSplit } from "@/lib/site";
+import { money, site } from "@/lib/site";
+import { countryOptions, dutiesNote, priceNote } from "@/lib/commerce";
+import { business } from "@/lib/business";
+
+const { cutFabricRefundPercent } = business;
 import {
   convertMeasurements,
   measurementFields,
   sizeChart,
+  sizeChartColumns,
   fromCm,
   type Unit,
 } from "@/lib/orders/measurements";
@@ -20,18 +25,26 @@ import {
 } from "@/lib/orders/validation";
 import { orderSummary } from "@/lib/orders/summary";
 
-export function OrderForm({ product }: { product: Product }) {
+export function OrderForm({
+  product,
+  paymentsLive,
+}: {
+  product: Product;
+  paymentsLive: boolean;
+}) {
   const [draft, setDraft] = useState(() => emptyDraft(product));
   const [step, setStep] = useState(1);
   const [errors, setErrors] = useState<FormErrors>({});
   const [unitNotice, setUnitNotice] = useState("");
   const [pending, setPending] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const submitting = useRef(false);
   const submission = useRef<{ key: string; body: string } | null>(null);
   const [confirmation, setConfirmation] = useState<{
     reference: string;
-    summary: string;
-    whatsappUrl: string | null;
+    summary?: string;
+    whatsappUrl?: string | null;
+    payUrl?: string;
   } | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const set = <K extends keyof OrderDraft>(key: K, value: OrderDraft[K]) => {
@@ -85,6 +98,13 @@ export function OrderForm({ product }: { product: Product }) {
       changeStep(Object.keys(validateFit(draft, product)).length ? 1 : 2);
       return;
     }
+    if (paymentsLive && !acceptedTerms) {
+      setErrors({ terms: "Please accept the terms and refund policy." });
+      requestAnimationFrame(() =>
+        document.getElementById("form-errors")?.focus()
+      );
+      return;
+    }
     submitting.current = true;
     setPending(true);
     const requestBody = JSON.stringify({
@@ -103,9 +123,15 @@ export function OrderForm({ product }: { product: Product }) {
           quotedPrice: product.price_usd,
           idempotencyKey: submission.current.key,
           draft: result.draft,
+          ...(paymentsLive ? { acceptedTerms } : {}),
         }),
       });
       const payload = await response.json();
+      if (response.ok && payload.checkoutUrl) {
+        // Keep the button disabled while the browser leaves for Stripe.
+        window.location.assign(payload.checkoutUrl);
+        await new Promise(() => undefined);
+      }
       if (response.ok && payload.reference) {
         setConfirmation(payload);
         return;
@@ -133,6 +159,22 @@ export function OrderForm({ product }: { product: Product }) {
         {errors[key]}
       </p>
     ) : null;
+  if (confirmation?.payUrl)
+    return (
+      <section className="container py-16 space-y-5">
+        <h1>Order saved</h1>
+        <p>
+          Your reference: <strong>{confirmation.reference}</strong>
+        </p>
+        <p>
+          Your order is saved, but secure payment could not be opened just now.
+          Nothing has been charged.
+        </p>
+        <a className="button button--dark" href={confirmation.payUrl}>
+          Continue to payment
+        </a>
+      </section>
+    );
   if (confirmation)
     return (
       <section className="container py-16 space-y-5">
@@ -142,7 +184,7 @@ export function OrderForm({ product }: { product: Product }) {
         </p>
         <p>
           This is an enquiry, not a paid or accepted order. We will confirm the
-          details and deposit with you.
+          details and payment with you.
         </p>
         {confirmation.whatsappUrl && (
           <a
@@ -170,7 +212,9 @@ export function OrderForm({ product }: { product: Product }) {
       </Link>
       <div className="order-heading">
         <div>
-          <p className="eyebrow">Order enquiry</p>
+          <p className="eyebrow">
+            {paymentsLive ? "Your order" : "Order enquiry"}
+          </p>
           <h1>
             Let’s make it <em>yours.</em>
           </h1>
@@ -186,11 +230,13 @@ export function OrderForm({ product }: { product: Product }) {
             <span>Selected piece</span>
             <h2>{product.name}</h2>
             <strong>{money(product.price_usd)}</strong>
-            <p>50% deposit: {money(paymentSplit(product.price_usd).deposit)}</p>
-            <p>50% balance: {money(paymentSplit(product.price_usd).balance)}</p>
             <p>
-              Delivery to {site.deliveryRegion}. Shipping costs confirmed on
-              WhatsApp.
+              {priceNote} to {site.deliveryRegion}.
+            </p>
+            <p>
+              {paymentsLive
+                ? "Paid in full at secure checkout."
+                : "Payment arranged with us after you send the enquiry."}
             </p>
             <p>Production: {site.productionTime}, plus delivery.</p>
           </div>
@@ -201,7 +247,9 @@ export function OrderForm({ product }: { product: Product }) {
               ? "Choose your fit"
               : step === 2
                 ? "Customisation & contact"
-                : "Review your enquiry"}
+                : paymentsLive
+                  ? "Review your order"
+                  : "Review your enquiry"}
           </h2>
           {Object.values(errors).some(Boolean) && (
             <div
@@ -293,13 +341,15 @@ export function OrderForm({ product }: { product: Product }) {
                   </fieldset>
                   <div className="size-chart">
                     <table>
-                      <caption>Preview size chart — {draft.unit}</caption>
+                      <caption>Size guide — your body measurements in {draft.unit}</caption>
                       <thead>
                         <tr>
                           <th scope="col">Size</th>
-                          <th scope="col">Bust</th>
-                          <th scope="col">Waist</th>
-                          <th scope="col">Hips</th>
+                          {sizeChartColumns.map(([key, label]) => (
+                            <th scope="col" key={key}>
+                              {label}
+                            </th>
+                          ))}
                         </tr>
                       </thead>
                       <tbody>
@@ -310,19 +360,21 @@ export function OrderForm({ product }: { product: Product }) {
                           .map(row => (
                             <tr key={row.size}>
                               <th scope="row">{row.size}</th>
-                              {[row.bust, row.waist, row.hips].map(
-                                (value, index) => (
-                                  <td key={index}>
-                                    {Math.round(
-                                      fromCm(value, draft.unit) * 10
-                                    ) / 10}
-                                  </td>
-                                )
-                              )}
+                              {sizeChartColumns.map(([key]) => (
+                                <td key={key}>
+                                  {Math.round(fromCm(row[key], draft.unit) * 10) /
+                                    10}
+                                </td>
+                              ))}
                             </tr>
                           ))}
                       </tbody>
                     </table>
+                    <p className="measurement-help">
+                      Between sizes, choose the larger one or send custom
+                      measurements. Hem length can be adjusted; add your height
+                      in the notes.
+                    </p>
                   </div>
                 </>
               ) : (
@@ -392,12 +444,6 @@ export function OrderForm({ product }: { product: Product }) {
                       "tel",
                       "tel",
                     ],
-                    [
-                      "country",
-                      "Delivery country (Europe or USA)",
-                      "text",
-                      "country-name",
-                    ],
                   ] as const
                 ).map(([key, label, type, autoComplete]) => (
                   <div className="field-group" key={key}>
@@ -420,6 +466,31 @@ export function OrderForm({ product }: { product: Product }) {
                 ))}
               </div>
               <div className="field-group">
+                <label htmlFor="country">Delivery country</label>
+                <select
+                  id="country"
+                  autoComplete="country"
+                  required
+                  value={draft.country}
+                  aria-invalid={!!errors.country}
+                  aria-describedby={
+                    errors.country ? "country-error" : "country-hint"
+                  }
+                  onChange={event => set("country", event.target.value)}
+                >
+                  <option value="">Choose a country</option>
+                  {countryOptions.map(option => (
+                    <option key={option.code} value={option.code}>
+                      {option.name}
+                    </option>
+                  ))}
+                </select>
+                <p id="country-hint" className="measurement-help">
+                  We deliver to {site.deliveryRegion}. {dutiesNote}
+                </p>
+                {fieldError("country")}
+              </div>
+              <div className="field-group">
                 <label htmlFor="notes">Notes for the maker (optional)</label>
                 <textarea
                   id="notes"
@@ -436,7 +507,7 @@ export function OrderForm({ product }: { product: Product }) {
             <>
               <div className="review-card">
                 <pre className="order-review">
-                  {orderSummary(product, draft)}
+                  {orderSummary(product, draft, undefined, paymentsLive)}
                 </pre>
               </div>
               <div className="review-edit">
@@ -447,10 +518,47 @@ export function OrderForm({ product }: { product: Product }) {
                   Edit contact & customisation
                 </button>
               </div>
-              <p className="form-note">
-                This saves an enquiry. Your dress, final price and deposit will
-                be confirmed with you. No payment is taken here.
-              </p>
+              {paymentsLive ? (
+                <>
+                  <p className="form-note">
+                    Total to pay now:{" "}
+                    <strong>{money(product.price_usd)}</strong> (
+                    {priceNote.toLowerCase()}). {dutiesNote} Production takes{" "}
+                    {site.productionTime} after payment, plus delivery.
+                    Cancel before your fabric is cut for a full refund, or{" "}
+                    {cutFabricRefundPercent}% after cutting.
+                  </p>
+                  <label className="terms-check">
+                    <input
+                      type="checkbox"
+                      checked={acceptedTerms}
+                      aria-invalid={!!errors.terms}
+                      onChange={event => {
+                        setAcceptedTerms(event.target.checked);
+                        setErrors(current => ({ ...current, terms: "" }));
+                      }}
+                    />{" "}
+                    I understand this dress is made to order and I accept the{" "}
+                    <Link href="/terms" target="_blank">
+                      terms
+                    </Link>
+                    ,{" "}
+                    <Link href="/shipping-returns" target="_blank">
+                      shipping &amp; refund policy
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="/privacy" target="_blank">
+                      privacy notice
+                    </Link>
+                    .
+                  </label>
+                </>
+              ) : (
+                <p className="form-note">
+                  This saves an enquiry. We will confirm your dress and payment
+                  with you. No payment is taken here.
+                </p>
+              )}
             </>
           )}
           <div className="form-actions">
@@ -472,7 +580,11 @@ export function OrderForm({ product }: { product: Product }) {
                 className="button button--dark"
                 onClick={continueStep}
               >
-                {step === 1 ? "Continue to details" : "Review enquiry"}
+                {step === 1
+                  ? "Continue to details"
+                  : paymentsLive
+                    ? "Review order"
+                    : "Review enquiry"}
               </button>
             ) : (
               <button
@@ -480,7 +592,13 @@ export function OrderForm({ product }: { product: Product }) {
                 disabled={pending}
                 className="button button--dark"
               >
-                {pending ? "Saving…" : "Submit enquiry"}
+                {pending
+                  ? paymentsLive
+                    ? "Opening secure payment…"
+                    : "Saving…"
+                  : paymentsLive
+                    ? `Pay ${money(product.price_usd)} securely`
+                    : "Submit enquiry"}
               </button>
             )}
           </div>

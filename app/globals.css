@@ -77,17 +77,22 @@
 }
 
 :root {
-  --paper: #f5f6f2;
-  --paper-deep: #e9ece8;
-  --ink: #182321;
-  --ink-soft: #52605c;
-  --blue: #173f7a;
-  --blue-bright: #1f58a5;
-  --saffron: #dfa92d;
-  --line: #d3dbd5;
-  --white: #ffffff;
-  --display: "Space Grotesk", sans-serif;
-  --body: "DM Sans", sans-serif;
+  /* Brand palette taken from the logo: black, silver and magenta. */
+  --paper: #0b0a0d;
+  --paper-deep: #161419;
+  --ink: #efeef2;
+  --ink-soft: #a8a6ae;
+  --blue: #a3179f;
+  --blue-bright: #c42abf;
+  --magenta-soft: #e58ae2;
+  --saffron: #cfcfd4;
+  --silver: #bdbdc2;
+  --line: #2e2b33;
+  --white: #17151a;
+  --on-accent: #ffffff;
+  --display: var(--font-display), "Poppins", sans-serif;
+  --tagline: var(--font-tagline), "Michroma", sans-serif;
+  --body: var(--font-body), "DM Sans", sans-serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -750,7 +755,7 @@ h3 {
 
 .site-footer {
   padding: 66px max(24px, calc((100vw - 1180px) / 2)) 28px;
-  background: #e5e9e5;
+  background: var(--paper-deep);
 }
 .footer-main {
   display: grid;
@@ -799,7 +804,7 @@ h3 {
   display: flex;
   justify-content: space-between;
   padding-top: 17px;
-  border-top: 1px solid #cbd3cd;
+  border-top: 1px solid var(--line);
   color: var(--ink-soft);
   font-size: 11px;
 }
@@ -1073,7 +1078,7 @@ h3 {
 .placeholder-copy {
   padding: 20px;
   border-left: 3px solid var(--saffron);
-  background: #e9ece8;
+  background: var(--paper-deep);
   color: var(--ink) !important;
   font-size: 14px !important;
 }
@@ -1322,7 +1327,7 @@ h3 {
 .fit-choice:hover,
 .fit-choice--active {
   border-color: var(--blue);
-  background: #e9edef;
+  background: var(--paper-deep);
 }
 .choice-radio {
   display: grid;
@@ -1382,7 +1387,7 @@ h3 {
 .unit-toggle {
   display: inline-flex;
   padding: 3px;
-  background: #e3e9e5;
+  background: var(--paper-deep);
 }
 .unit-toggle button {
   padding: 7px 10px;
@@ -1394,7 +1399,7 @@ h3 {
 .unit-toggle button.unit-active {
   background: var(--white);
   color: var(--blue);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 .size-selector {
   padding-top: 29px;
@@ -1443,7 +1448,7 @@ h3 {
   display: flex;
   justify-content: space-between;
   padding: 13px 15px;
-  background: #e9ece8;
+  background: var(--paper-deep);
   font-size: 11px;
 }
 .chart-head span {
@@ -1489,7 +1494,7 @@ h3 {
   gap: 18px;
   margin-bottom: 28px;
   padding: 17px;
-  background: #e9edef;
+  background: var(--paper-deep);
 }
 .measure-figure {
   position: relative;
@@ -1620,7 +1625,7 @@ textarea {
 }
 .field-error {
   margin: 6px 0 0;
-  color: #a63f35;
+  color: #ff8f86;
   font-size: 11px;
 }
 .form-actions {
@@ -1736,7 +1741,7 @@ textarea {
   justify-content: space-between;
   gap: 20px;
   padding: 20px;
-  background: #e9ece8;
+  background: var(--paper-deep);
 }
 .review-total span {
   font-family: var(--display);
@@ -1789,7 +1794,7 @@ textarea {
   max-width: 450px;
   margin: 55px auto 0;
   padding: 22px;
-  background: #e9ece8;
+  background: var(--paper-deep);
   text-align: left;
 }
 .confirmation-next > span {
@@ -1868,7 +1873,7 @@ textarea {
     padding: 14px 16px 20px;
     background: var(--paper);
     border-bottom: 1px solid var(--line);
-    box-shadow: 0 14px 30px rgba(24, 35, 33, 0.08);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
   }
   .main-nav--open {
     display: flex;
@@ -2291,11 +2296,11 @@ body {
   font-size: 0.875rem;
 }
 .error-summary {
-  border: 1px solid #a32626;
+  border: 1px solid #c2413b;
   padding: 1rem;
   margin-bottom: 1.5rem;
-  color: #822020;
-  background: #fff4f4;
+  color: #ffd2cf;
+  background: #2a1214;
 }
 .error-summary ul {
   padding-left: 1.2rem;
@@ -2395,4 +2400,293 @@ body {
     overflow-wrap: anywhere;
     font-size: clamp(2rem, 10vw, 3.125rem);
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Brand layer: echoes the logo (silver diamond, magenta dress, "SAFFI" in grey,
+   "BOUTIQUE" in magenta, wide-tracked "DRESS TO IMPRESS" tagline).
+   --------------------------------------------------------------------------- */
+body::selection,
+.header-cta,
+.button,
+.process-section,
+.process-intro h2,
+.step h3,
+.about-values,
+.values-grid h3,
+.progress-dot--active,
+.size-option:hover,
+.size-option--active,
+.preview-banner {
+  color: var(--on-accent);
+}
+.button--dark {
+  background: var(--silver);
+  color: #0b0a0d;
+}
+.button--dark:hover {
+  background: var(--blue);
+  color: var(--on-accent);
+}
+.header-cta,
+.button {
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+.header-cta:hover,
+.button:hover {
+  box-shadow: 0 8px 24px rgba(163, 23, 159, 0.35);
+}
+.site-header {
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  backdrop-filter: blur(8px);
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+h1 em,
+h2 em,
+.process-intro h2 em {
+  color: var(--blue-bright);
+}
+.eyebrow {
+  color: var(--silver);
+  font-family: var(--tagline);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+.nav-link--active::after {
+  background: var(--blue-bright);
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline-color: var(--magenta-soft);
+}
+input,
+select,
+textarea {
+  background: var(--paper-deep);
+  color: var(--ink);
+  border-color: var(--line);
+}
+select option {
+  background: var(--paper-deep);
+  color: var(--ink);
+}
+.gallery-image,
+.gallery-thumbnails button {
+  background: #000;
+}
+.process-section,
+.about-values {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(196, 42, 191, 0.35), transparent 55%),
+    linear-gradient(135deg, #1a0f1c, #0b0a0d);
+  border-block: 1px solid var(--line);
+}
+
+/* Wordmark */
+.wordmark {
+  gap: 12px;
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: none;
+}
+.brand-mark {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+}
+.brand-text {
+  display: grid;
+  gap: 5px;
+}
+.brand-name {
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.brand-name-first {
+  color: var(--silver);
+}
+.brand-name-second {
+  color: var(--blue-bright);
+}
+.brand-tagline {
+  color: var(--ink-soft);
+  font-family: var(--tagline);
+  font-size: 7.5px;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.wordmark--footer .brand-name {
+  font-size: 22px;
+}
+.wordmark--footer .brand-mark {
+  width: 48px;
+  height: 48px;
+}
+.wordmark--footer .brand-tagline {
+  font-size: 9px;
+}
+.hero-tagline {
+  margin: 0 0 22px;
+  color: var(--silver);
+  font-family: var(--tagline);
+  font-size: 11px;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+}
+
+/* Checkout, policies and Studio additions */
+.checkout-page {
+  max-width: 720px;
+  padding-block: 64px 96px;
+}
+.checkout-page > * + * {
+  margin-top: 18px;
+}
+.checkout-facts {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: var(--paper-deep);
+  border-radius: 12px;
+}
+.checkout-facts dt {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.checkout-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.checkout-notice,
+.policy-draft {
+  padding: 12px 16px;
+  border-left: 3px solid var(--blue-bright);
+  background: color-mix(in srgb, var(--blue) 14%, var(--paper));
+}
+.checkout-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.checkout-links a,
+.policy a,
+.terms-check a {
+  color: var(--magenta-soft);
+  text-decoration: underline;
+}
+.terms-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 16px;
+  line-height: 1.5;
+}
+.terms-check input {
+  margin-top: 4px;
+  accent-color: var(--blue-bright);
+}
+.policy {
+  max-width: 760px;
+  padding-bottom: 96px;
+}
+.policy h2 {
+  margin: 40px 0 12px;
+  font-size: 22px;
+}
+.policy p,
+.policy li {
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.75;
+}
+.policy ul {
+  padding-left: 20px;
+}
+.status-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+}
+.status-pill--paid {
+  border-color: #3d8c5a;
+  color: #9be0b1;
+}
+.status-pill--awaiting_payment {
+  border-color: var(--silver);
+}
+.status-pill--disputed,
+.status-pill--dispute_lost,
+.status-pill--refunded {
+  border-color: #c2413b;
+  color: #ffb1ab;
+}
+.studio-alert {
+  padding: 14px 16px;
+  border: 1px solid #c2413b;
+  background: #2a1214;
+  color: #ffd2cf;
+}
+.about-story-mark {
+  background: transparent;
+}
+.about-brand-mark {
+  width: 70%;
+  height: 70%;
+}
+/* The logo's silver diamond replaces the old circle decoration. */
+.hero-art::after {
+  width: 170px;
+  height: 170px;
+  right: 8px;
+  bottom: 60px;
+  border: 2px solid var(--silver);
+  border-radius: 0;
+  transform: rotate(45deg);
+  opacity: 0.35;
+}
+.preview-banner {
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+@media (max-width: 760px) {
+  .hero-art::after {
+    display: none;
+  }
+}
+/* Logo images have a pure black background; "lighten" lets it melt into the page. */
+.brand-emblem,
+.brand-logo {
+  display: block;
+  mix-blend-mode: lighten;
+}
+.brand-emblem {
+  width: auto;
+  height: 46px;
+}
+.wordmark--footer .brand-logo {
+  width: 180px;
+  height: auto;
+}
+.policy ul {
+  list-style: disc;
+  margin-bottom: 16px;
 }

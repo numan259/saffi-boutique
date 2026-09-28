@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { whatsappLink } from "@/lib/site";
-export function Footer() {
+import { BrandLockup } from "./brand";
+export function Footer({ logoSrc }: { logoSrc?: string | null }) {
   const whatsapp = whatsappLink();
   return (
     <footer className="site-footer">
       <div className="footer-main">
         <div>
-          <Link href="/" className="wordmark wordmark--footer">
-            <span className="wordmark-mark">آ</span>
-            <span>
-              Saffi
-              <br />
-              Boutique
-            </span>
+          <Link
+            href="/"
+            className="wordmark wordmark--footer"
+            aria-label="Saffi Boutique home"
+          >
+            <BrandLockup logoSrc={logoSrc} />
           </Link>
           <p className="footer-intro">
             Handmade in Pakistan. Delivery to European countries and the USA.
@@ -29,6 +29,12 @@ export function Footer() {
             <span className="footer-label">Start here</span>
             <Link href="/collection">Find a piece</Link>
             {whatsapp && <a href={whatsapp}>Message on WhatsApp</a>}
+          </div>
+          <div>
+            <span className="footer-label">Policies</span>
+            <Link href="/shipping-returns">Shipping &amp; refunds</Link>
+            <Link href="/terms">Terms of sale</Link>
+            <Link href="/privacy">Privacy</Link>
           </div>
         </div>
       </div>

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { priceNote, dutiesNote } from "@/lib/commerce";
+import { paymentsEnabled } from "@/lib/payments/config";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
@@ -10,7 +12,6 @@ import {
   categoryLabels,
   whatsappLink,
   site,
-  paymentSplit,
 } from "@/lib/site";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -56,13 +57,16 @@ export default async function ProductPage({ params }: Props) {
             <h1>{product.name}</h1>
             <div className="product-price">
               {money(product.price_usd)}{" "}
-              <span>Dress price · shipping confirmed separately</span>
+              <span>{priceNote}</span>
             </div>
             <p>
-              50% deposit: {money(paymentSplit(product.price_usd).deposit)} ·
-              50% remaining: {money(paymentSplit(product.price_usd).balance)}
+              {paymentsEnabled()
+                ? "Pay in full at secure checkout. Production starts once payment is confirmed."
+                : "Payment is arranged with us after you send your order enquiry."}
             </p>
-            <p>Delivery to {site.deliveryRegion}.</p>
+            <p>
+              Delivery to {site.deliveryRegion}. {dutiesNote}
+            </p>
             <p className="product-description">{product.description}</p>
             <dl className="product-facts">
               <div>

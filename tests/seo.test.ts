@@ -15,8 +15,9 @@ it("keeps previews out of search indexes", async () => {
 it("lists public pages and published products only when indexing is enabled", async () => {
   vi.stubEnv("INDEXING_ENABLED", "true");
   const urls = (await sitemap()).map(entry => entry.url);
-  expect(urls).toHaveLength(5);
+  expect(urls).toHaveLength(8);
+  expect(urls).toContain("https://saffi.example/shipping-returns");
   expect(urls).toContain("https://saffi.example/product/approved-dress");
-  expect(urls.some(url => /studio|order|auth/.test(url))).toBe(false);
+  expect(urls.some(url => /studio|order|auth|checkout/.test(url))).toBe(false);
   expect(robots().sitemap).toBe("https://saffi.example/sitemap.xml");
 });

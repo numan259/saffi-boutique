@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { dutiesNote } from "@/lib/commerce";
+import { paymentsEnabled } from "@/lib/payments/config";
 import {
   ChevronRight,
   Sparkles,
@@ -11,6 +13,7 @@ import {
 import { getProducts } from "@/lib/repositories/products";
 import { ProductGallery } from "@/components/catalogue/product-gallery";
 import { ProductCard } from "@/components/catalogue/product-card";
+import { BrandMark } from "@/components/layout/brand";
 
 function TrustStrip() {
   return (
@@ -30,7 +33,7 @@ function TrustStrip() {
         </span>
         <div>
           <strong>Delivery to Europe & the USA</strong>
-          <span>Shipping details confirmed on WhatsApp</span>
+          <span>Shipping included in the price</span>
         </div>
       </div>
       <div className="trust-item">
@@ -38,8 +41,14 @@ function TrustStrip() {
           <ShieldCheck size={17} />
         </span>
         <div>
-          <strong>50% deposit</strong>
-          <span>50% remaining balance</span>
+          <strong>
+            {paymentsEnabled() ? "Secure card checkout" : "Clear pricing"}
+          </strong>
+          <span>
+            {paymentsEnabled()
+              ? "Pay once, in full, with Stripe"
+              : "One price, shipping included"}
+          </span>
         </div>
       </div>
     </section>
@@ -58,7 +67,7 @@ export async function HomeContent() {
     <>
       <section className="hero container">
         <div className="hero-copy">
-          <p className="eyebrow">A small studio, a long tradition</p>
+          <p className="hero-tagline">{site.tagline}</p>
           <h1>
             Clothes with a story <em>in every stitch.</em>
           </h1>
@@ -125,9 +134,9 @@ export async function HomeContent() {
               A simple way to order something <em>personal.</em>
             </h2>
             <p>
-              There is no cart and no guessing. Tell us which piece you like,
-              choose a standard size or send measurements, then we confirm the
-              details on WhatsApp.
+              There is no cart and no guessing. Choose the piece you love, pick
+              a standard size or send your measurements, and we make it for
+              you. WhatsApp is always there for questions.
             </p>
             <Link href="/how-it-works" className="text-link">
               Read the full guide
@@ -157,9 +166,13 @@ export async function HomeContent() {
             <div className="step">
               <span>03</span>
               <div>
-                <h3>Confirm on WhatsApp</h3>
+                <h3>
+                  {paymentsEnabled() ? "Pay securely" : "Send your order"}
+                </h3>
                 <p>
-                  Review the order, send the summary and we take it from there.
+                  {paymentsEnabled()
+                    ? "Review everything, pay in full through Stripe and we start making your piece."
+                    : "Review the order, send the summary and we take it from there."}
                 </p>
               </div>
             </div>
@@ -187,7 +200,7 @@ export function HowItWorksContent() {
         <div className="guide-toc">
           <span>On this page</span>
           <a href="#order">How to order</a>
-          <a href="#deposit">Deposit & payment</a>
+          <a href="#payment">Payment</a>
           <a href="#timeline">Timeline & shipping</a>
           <a href="#fit">Fit policy</a>
         </div>
@@ -202,44 +215,45 @@ export function HowItWorksContent() {
             </p>
             <p>
               Before anything is sent, the form shows your complete order back
-              to you. When you send it, WhatsApp opens with a tidy summary that
-              we can confirm together.
+              to you, including the full price. You can message us on WhatsApp
+              at any point with questions.
             </p>
           </article>
-          <article id="deposit">
+          <article id="payment">
             <span className="guide-number">02</span>
-            <h2>Deposit & payment</h2>
+            <h2>Payment</h2>
             <p>
-              Pay 50% of the dress price upfront, with the remaining 50% paid
-              separately. We confirm when the remaining balance is due with you
-              on WhatsApp before production begins.
+              The price shown is the full price, and shipping is included.
+              {paymentsEnabled()
+                ? " You pay once, in full, through Stripe’s secure checkout. We never see your card details. Production begins as soon as your payment is confirmed, and Stripe emails you a receipt."
+                : " Online payment is coming soon. For now, send your order and we will arrange payment with you before production begins."}
             </p>
             <p>
-              There is no card checkout on this site. Payment details are
-              confirmed privately on WhatsApp after we review your order.
+              See our <Link href="/shipping-returns">shipping and refund policy</Link>{" "}
+              for what happens if something is not right.
             </p>
           </article>
           <article id="timeline">
             <span className="guide-number">03</span>
             <h2>Timeline & shipping</h2>
             <p>
-              Production takes {site.productionTime}. Delivery time is
-              additional; we confirm your production start and delivery estimate
-              on WhatsApp.
+              Production takes {site.productionTime} from payment. Delivery
+              time is additional; we send your tracking details on WhatsApp
+              when your piece ships.
             </p>
             <p>
-              We deliver to {site.deliveryRegion}. Shipping costs and delivery
-              arrangements are confirmed on WhatsApp. Import duties or local
-              taxes may apply depending on your destination; please discuss
-              these before ordering.
+              We deliver to {site.deliveryRegion}, and shipping is included
+              in the price. {dutiesNote}
             </p>
           </article>
           <article id="fit">
             <span className="guide-number">04</span>
             <h2>Fit policy</h2>
-            <p className="placeholder-copy">
-              Please discuss fit, alterations and help after delivery with the
-              maker before placing your order.
+            <p>
+              Every piece is made to your size or measurements, so please check
+              them carefully. If something is wrong when it arrives, tell us
+              and we will put it right. The details are in our{" "}
+              <Link href="/shipping-returns">shipping and refund policy</Link>.
             </p>
           </article>
         </div>
@@ -275,7 +289,9 @@ export function AboutContent() {
         </div>
       </section>
       <section className="about-story container">
-        <div className="about-story-mark">آ</div>
+        <div className="about-story-mark">
+          <BrandMark className="about-brand-mark" />
+        </div>
         <div className="about-story-copy">
           <p className="lead">
             These clothes are made for women who want to arrive at a family
@@ -314,8 +330,8 @@ export function AboutContent() {
             <MessageCircle size={21} />
             <h3>A clear conversation</h3>
             <p>
-              Your order arrives in one readable WhatsApp summary, with the fit
-              details right beside it.
+              Every order has a reference, a clear price and a real person on
+              WhatsApp to answer your questions.
             </p>
           </div>
           <div>

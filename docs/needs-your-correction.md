@@ -1,55 +1,63 @@
-# Business details and remaining client input
+# Details needing your correction
 
-## Applied from your answers
+Updated: 2026-09-19. Write answers in the final column, or send them in the chat.
+Blank answers remain pending; they are not treated as approval.
 
-| Detail        | Current website setting                   | Status                                              |
-| ------------- | ----------------------------------------- | --------------------------------------------------- |
-| Brand         | Saffi Boutique                            | Confirmed                                           |
-| WhatsApp      | +92 325 992 68 07                         | Use for now                                         |
-| Payment split | 50% of dress price upfront, 50% remaining | Provisional, as requested                           |
-| Delivery area | European countries and the USA            | Confirmed scope; exact countries/exclusions pending |
-| Production    | 2-3 weeks; delivery time additional       | Confirmed                                           |
+## Launch-critical details
 
-The second payment's due date is not assumed. Shipping costs are described as
-confirmed on WhatsApp until the client says whether shipping is included.
-The preview no longer claims worldwide or included shipping.
+| Item                | Current state / why confirmation is needed                                                                                                | Your correction |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Brand               | Plan says **Saffi Boutique**. Active Next.js branding now uses this consistently.                                                         |                 |
+| WhatsApp            | Old `923001234567` was a placeholder and is not used by the new app. Need actual business number with country code.                       |                 |
+| Deposit             | Amount/percentage and method unknown.                                                                                                     |                 |
+| Remainder           | Old pages contradicted each other: on delivery vs before delivery. New preview says timing is confirmed before production.                |                 |
+| Shipping            | Confirm worldwide inclusion, exclusions, duties wording, carrier and delivery estimates.                                                  |                 |
+| Production time     | Preview records range from 14–22 days; home says 2–3 weeks. Confirm actual wording and when the clock starts.                             |                 |
+| Fit/alterations     | Confirm real help, remake/alteration/refund practice. No return promise has been invented.                                                |                 |
+| Standard sizes      | Existing S/M/L/XL chart is demonstration data. Confirm body versus garment measurements, ease and per-product sizes.                      |                 |
+| Custom measurements | Preview requires bust, waist, hips, shoulder, sleeve, total length and height. Confirm required/optional fields and garment differences.  |                 |
+| Customisation       | Confirm which products allow colour, sleeve, neckline, skirt/trouser/coat length and allowed choices.                                     |                 |
+| Product records     | All 15 names, USD prices, descriptions, fabric claims and production days need checking against actual garments.                          |                 |
+| Photo mapping       | Do not assume `dress1` matches the first JSON record. Assign each folder to its actual product and select its cover image.                |                 |
+| Featured pieces     | Choose 3–4 products based on actual social performance. Current preview uses the first three records.                                     |                 |
+| Maker story         | Confirm who makes the garments, workshop location and craft claims. An unattributed demo quotation was removed.                           |                 |
+| Social links        | TikTok, Facebook, optional Instagram. No invented links.                                                                                  |                 |
+| Domain              | Final domain and preferred www/non-www address.                                                                                           |                 |
+| Studio/database     | Supabase project and Shabir's account identity are required for live integration. Put credentials in `.env.local`, not this file or chat. |                 |
+| Business/privacy    | Confirm operating entity, customer contact and retention/backup expectations before launch pages are finalized.                           |                 |
+| Photo commissions   | Yes/no/pending. Remains outside v1 until confirmed.                                                                                       |                 |
 
-## Ask the client
+## Product review
 
-Use [the client question list](client-questions.md). It covers payment timing,
-shipping costs/countries, production start, product details, sizing,
-customisation, aftercare, maker details, social links, domain and Studio email.
-You do not need to ask the client technical database implementation questions.
+Use the photo folder column to map the actual garment. Do not infer it from row order.
 
-## Photo mapping completed
+| Current preview product    | Current USD price | Correct name / price / fabric | Photo folder and cover |
+| -------------------------- | ----------------- | ----------------------------- | ---------------------- |
+| Emerald Embroidered Gown   | 180               |                               |                        |
+| Saffron Mirror Kurta       | 165               |                               |                        |
+| Indigo Velvet Jora         | 195               |                               |                        |
+| Rose Garden Dress          | 172               |                               |                        |
+| Cobalt Sequin Pair         | 188               |                               |                        |
+| Plum Velvet Maxi           | 178               |                               |                        |
+| Ivory Thread Coat          | 185               |                               |                        |
+| Teal Brocade Frock         | 160               |                               |                        |
+| Black & Gold Formal Set    | 200               |                               |                        |
+| Coral Chiffon Layer        | 155               |                               |                        |
+| Midnight Embroidered Kurta | 168               |                               |                        |
+| Pistachio Eid Dress        | 162               |                               |                        |
+| Rust Ikat Ensemble         | 176               |                               |                        |
+| Violet Handwork Gown       | 198               |                               |                        |
+| Sandstone Embroidered Set  | 170               |                               |                        |
 
-Dress1 is the home hero. Dress2 through dress15 form the collection. Each .0 photo is the cover, followed by .1, .2, and so on. All 70 photos are connected.
+Original source assets: 70 JPG files across `dress1`–`dress15`, about 155 MiB.
+They are preserved outside `public/` and are not shipped to visitors.
+After mapping is confirmed, generate optimized derivatives and retain originals.
 
-See [dress names and mapping](dress-catalogue.md). The names are suggestions based on the photos. Materials are marked unconfirmed; temporary prices were approved for publication. Actual sizing is blank until the client confirms it.
+## Decisions already implemented
 
-| Folder  | Suggested name         | Sample USD price (confirm) |
-| ------- | ---------------------- | -------------------------- |
-| dress1  | Turquoise Royal Dress  | 180                        |
-| dress2  | Emerald Mosaic Dress   | 165                        |
-| dress3  | Olive Rose Dress       | 195                        |
-| dress4  | Ruby Garden Dress      | 172                        |
-| dress5  | Fuchsia Gold Dress     | 188                        |
-| dress6  | Burgundy Mosaic Dress  | 178                        |
-| dress7  | Teal Mosaic Dress      | 185                        |
-| dress8  | Plum Mosaic Dress      | 160                        |
-| dress9  | Sky Blue Scarlet Dress | 200                        |
-| dress10 | Forest Scarlet Dress   | 155                        |
-| dress11 | Ruby Celebration Dress | 168                        |
-| dress12 | Marigold Scarlet Dress | 162                        |
-| dress13 | Lilac Mint Dress       | 176                        |
-| dress14 | Midnight Saffron Dress | 198                        |
-| dress15 | Sapphire Fuchsia Dress | 170                        |
-
-## Implementation notes
-
-- Current details are centralized in lib/site.ts.
-- Enquiry persistence is implemented. Dresses without confirmed sizing currently use direct WhatsApp enquiry.
-- The old Vite source is retained as historical reference; current settings apply
-  to the active Next.js app.
-- Supabase, hosting and backup setup remain developer tasks. Account ownership and
-  business retention expectations will be confirmed separately.
+- Next.js App Router as specified in the plan.
+- No cart, card payments, customer login or speculative commerce features.
+- Sample catalogue clearly marked as preview and excluded from indexing.
+- No placeholder WhatsApp destination or fabricated order success.
+- Form state is kept in memory only; refresh clears it. No persistent storage of measurements/contact data.
+- Existing Vite files preserved for reference while the Next.js application becomes active.

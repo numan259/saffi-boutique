@@ -10,7 +10,8 @@ import {
   validateOrder,
 } from "@/lib/orders/validation";
 import { orderSummary } from "@/lib/orders/summary";
-import { paymentSplit, whatsappLink } from "@/lib/site";
+import { whatsappLink } from "@/lib/site";
+import { orderTotals, isShippingCountry } from "@/lib/commerce";
 const product = previewProducts[0];
 const valid = () => ({
   ...emptyDraft(product),
@@ -18,7 +19,7 @@ const valid = () => ({
   name: "Test Customer",
   email: "test@example.com",
   whatsapp: "+44 7700 900123",
-  country: "United Kingdom",
+  country: "GB",
   notes: "",
 });
 
@@ -125,18 +126,35 @@ describe("product-aware validation", () => {
 });
 
 describe("summary and submission safety", () => {
-  it("splits dress prices without losing cents", () => {
-    expect(paymentSplit(180)).toEqual({ deposit: 90, balance: 90 });
-    const split = paymentSplit(179.99);
-    expect(Math.round((split.deposit + split.balance) * 100)).toBe(17999);
+  it("charges the full price in integer cents with shipping included", () => {
+    expect(orderTotals(180)).toEqual({
+      itemCents: 18000,
+      shippingCents: 0,
+      totalCents: 18000,
+    });
+    expect(orderTotals(179.99).totalCents).toBe(17999);
+    expect(orderTotals(0.1 + 0.2).totalCents).toBe(30);
   });
-  it("includes the payment split, production window and delivery scope", () => {
-    const summary = orderSummary(product, valid());
-    expect(summary).toContain("50% deposit: $90.00");
-    expect(summary).toContain("50% remaining balance: $90.00");
+  it("only accepts supported delivery countries", () => {
+    expect(isShippingCountry("US")).toBe(true);
+    expect(isShippingCountry("DE")).toBe(true);
+    expect(isShippingCountry("PK")).toBe(false);
+    expect(isShippingCountry("toString")).toBe(false);
+    expect(
+      validateOrder({ ...valid(), country: "PK" }, product).errors.country
+    ).toBeTruthy();
+    expect(
+      validateOrder({ ...valid(), country: "United Kingdom" }, product).draft
+    ).toBeUndefined();
+  });
+  it("describes full payment, production window and country", () => {
+    const summary = orderSummary(product, valid(), undefined, true);
+    expect(summary).toContain("shipping included");
+    expect(summary).toContain("paid online");
     expect(summary).toContain("2–3 weeks");
-    expect(summary).toContain("European countries and the USA");
-    expect(summary).not.toMatch(/worldwide|shipping included/i);
+    expect(summary).toContain("Delivery country: United Kingdom");
+    expect(summary).not.toMatch(/deposit|balance|worldwide/i);
+    expect(orderSummary(product, valid())).toContain("to be arranged");
     expect(whatsappLink("Hello & thanks")).toMatch(
       /^https:\/\/wa.me\/\d+\?text=Hello%20%26%20thanks$/
     );

@@ -46,6 +46,7 @@ beforeAll(async () => {
   `);
   await db.exec(fs.readFileSync("supabase/setup.sql", "utf8"));
   await db.exec(fs.readFileSync("supabase/gallery-hardening.sql", "utf8"));
+  await db.exec(fs.readFileSync("supabase/payments-upgrade.sql", "utf8"));
   await db.exec(`
     insert into auth.users values ('${admin}'), ('${other}');
     insert into saffi_private.studio_admin (user_id) values ('${admin}');

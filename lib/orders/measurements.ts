@@ -52,11 +52,21 @@ export const measurementFields = [
   },
 ] as const;
 
+// Body measurements in cm, based on a published Afghan Kuchi dress chart
+// (seengar.com/size-chart). Hips are omitted: the skirt is full and flared.
+// Length is the dress from shoulder to hem. Confirm with the maker before launch.
+export const sizeChartColumns = [
+  ["bust", "Bust"],
+  ["waist", "Waist"],
+  ["shoulder", "Shoulder"],
+  ["sleeve", "Sleeve"],
+  ["length", "Dress length"],
+] as const;
 export const sizeChart = [
-  { size: "S", bust: 86, waist: 70, hips: 94 },
-  { size: "M", bust: 92, waist: 76, hips: 100 },
-  { size: "L", bust: 100, waist: 84, hips: 108 },
-  { size: "XL", bust: 108, waist: 92, hips: 116 },
+  { size: "S", bust: 86, waist: 74, shoulder: 35.5, sleeve: 61, length: 107 },
+  { size: "M", bust: 91, waist: 76, shoulder: 35.5, sleeve: 61, length: 112 },
+  { size: "L", bust: 96.5, waist: 84, shoulder: 35.5, sleeve: 61, length: 117 },
+  { size: "XL", bust: 101.5, waist: 96.5, shoulder: 38, sleeve: 61, length: 122 },
 ];
 export const toCm = (value: number, unit: Unit) =>
   unit === "cm" ? value : value * 2.54;

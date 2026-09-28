@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { getProduct } from "@/lib/repositories/products";
 import { OrderForm } from "@/components/order/order-form";
 import { whatsappLink } from "@/lib/site";
+import { paymentsEnabled } from "@/lib/payments/config";
 export const metadata: Metadata = {
-  title: "Order enquiry",
+  title: "Order",
   robots: { index: false, follow: false },
 };
 export default async function OrderPage({
@@ -33,5 +34,11 @@ export default async function OrderPage({
         </a>
       </section>
     );
-  return <OrderForm key={product.slug} product={product} />;
+  return (
+    <OrderForm
+      key={product.slug}
+      product={product}
+      paymentsLive={paymentsEnabled()}
+    />
+  );
 }

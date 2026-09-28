@@ -1,19 +1,27 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { DM_Sans, Space_Grotesk } from "next/font/google";
+import { DM_Sans, Michroma, Poppins } from "next/font/google";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Footer } from "@/components/layout/footer";
 import { site } from "@/lib/site";
 import { indexingEnabled } from "@/lib/seo";
+import { brandAssets } from "@/lib/brand";
 import "./globals.css";
 const bodyFont = DM_Sans({
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap",
 });
-const displayFont = Space_Grotesk({
+const displayFont = Poppins({
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
   variable: "--font-display",
+  display: "swap",
+});
+const taglineFont = Michroma({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-tagline",
   display: "swap",
 });
 export const metadata: Metadata = {
@@ -34,20 +42,29 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary", title: site.name, description: site.description },
 };
-export const viewport: Viewport = { themeColor: "#173f7a" };
+export const viewport: Viewport = {
+  themeColor: "#0b0a0d",
+  colorScheme: "dark",
+};
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const brand = brandAssets();
   return (
     <html lang="en">
-      <body className={`${bodyFont.variable} ${displayFont.variable}`}>
+      <body
+        className={`${bodyFont.variable} ${displayFont.variable} ${taglineFont.variable}`}
+      >
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
-        <div className="preview-banner" role="note">
-          Temporary prices — confirm details on WhatsApp before ordering.
-        </div>
-        <SiteHeader />
+        {/* Disappears automatically when INDEXING_ENABLED=true at launch. */}
+        {!indexingEnabled() && (
+          <div className="preview-banner" role="note">
+            Preview site — prices and details are still being confirmed.
+          </div>
+        )}
+        <SiteHeader emblemSrc={brand.emblem} />
         <main id="main-content">{children}</main>
-        <Footer />
+        <Footer logoSrc={brand.logo} />
       </body>
     </html>
   );

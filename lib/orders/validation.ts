@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Product } from "@/lib/types";
 import { measurementFields, toCm } from "./measurements";
+import { isShippingCountry } from "@/lib/commerce";
 
 export const draftSchema = z
   .object({
@@ -19,7 +20,11 @@ export const draftSchema = z
         const digits = value.replace(/\D/g, "");
         return digits.length >= 8 && digits.length <= 15;
       }, "Use a valid international phone number."),
-    country: z.string().trim().min(2, "Enter your delivery country.").max(80),
+    // ISO country code from the supported delivery list.
+    country: z
+      .string()
+      .trim()
+      .refine(isShippingCountry, "Choose a delivery country from the list."),
     notes: z.string().trim().max(2000, "Keep notes under 2,000 characters."),
   })
   .strict();

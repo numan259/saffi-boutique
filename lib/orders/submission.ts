@@ -9,6 +9,8 @@ export const submissionSchema = z
     quotedPrice: z.number().positive(),
     idempotencyKey: z.uuid(),
     draft: draftSchema,
+    // Required when online payment is enabled; checked by the route.
+    acceptedTerms: z.boolean().optional(),
   })
   .strict();
 export function stableJson(value: unknown): string {

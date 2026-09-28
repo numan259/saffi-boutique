@@ -21,6 +21,7 @@ pnpm lint
 pnpm build
 node --env-file=.env.local scripts/preflight.mjs
 node --env-file=.env.local scripts/check-client-secrets.mjs
+node --env-file=.env.local scripts/check-database.mjs
 ```
 
 With the server running, `node --env-file=.env.local scripts/smoke-test.mjs` checks public pages, all published photos and unauthenticated Studio access. Set `SMOKE_BASE_URL` to test a different origin.
@@ -34,6 +35,8 @@ With the server running, `node --env-file=.env.local scripts/smoke-test.mjs` che
 - `data/products.preview.json`: import seed, not a public fallback catalogue.
 - `client/`, `server/`, `shared/`: retained legacy Vite reference.
 
-Published pages read Supabase with anonymous RLS. Server-only credentials handle validated enquiry inserts. Imported dresses use WhatsApp enquiry until actual sizing is configured; eligible dresses use the saved form. The site does not collect payments.
+Published pages read Supabase with anonymous RLS. Server-only credentials handle validated order inserts. With `PAYMENTS_ENABLED=true` customers pay the full price through Stripe hosted Checkout and only the verified webhook records payment ([payments](docs/payments.md)); otherwise orders are saved as WhatsApp enquiries. Imported dresses use WhatsApp enquiry until actual sizing is configured.
+
+**What is left before launch:** [docs/launch-todo.md](docs/launch-todo.md).
 
 See [phase status](docs/implementation-status.md), [Studio guide](docs/studio-guide.md), [client questions](docs/client-questions.md), [security review](docs/security-review.md) and [deployment instructions](docs/deployment.md). The production Node artifact is tested locally; external hosting and final launch review remain outstanding.

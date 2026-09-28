@@ -14,11 +14,34 @@ Use published status to control public visibility. Drafts are hidden. Check the 
 
 Only enter sizes and custom options the client actually offers. Without sizing, the dress uses direct WhatsApp enquiry. With valid sizing, customers can submit the saved enquiry form. Do not enable custom measurements before the client approves the measurement requirements.
 
-## Enquiries
+## Orders and payments
 
-Open Orders to search by reference or filter by status. Open an enquiry to see the original dress/price, selected fit, measurements and customer contact details. Use the WhatsApp link to review and send your message yourself. Change status to New, In production or Shipped as appropriate.
+Studio home shows how many paid orders are ready to start, and a red box if a
+payment needs attention. Open **Orders** to search by reference or filter by
+payment ("Not paid yet", "Paid", "Refunded"...) and progress (New, In production,
+Shipped, Cancelled).
 
-A saved enquiry is not proof of payment. Confirm the deposit and production agreement through your business process. The website does not collect payments or automatically send WhatsApp messages. Customers should retain their reference; refreshing the form clears its in-memory confirmation.
+Each order shows two separate things:
+
+- **Payment**, set only by Stripe: *Not paid yet* means the customer has not
+  finished paying. Do not start work. *Paid* means the money is confirmed.
+  *Enquiry* means an older WhatsApp enquiry with no online payment.
+- **Progress**, which you set: New → In production → Shipped, or Cancelled.
+  The system refuses In production or Shipped until the order is paid.
+
+The order page also shows the measurements, the delivery address the customer
+entered on Stripe, every payment attempt, and a history of status changes.
+
+- **Refund:** press *Open in Stripe* and refund there. The order updates by itself.
+- **Order looks unpaid but the customer says they paid:** press *Check payment
+  with Stripe*.
+- **Red alert "charged twice":** refund the extra payment in Stripe, then press
+  *Mark as handled*.
+- **Dispute:** answer it in the Stripe Dashboard before its deadline.
+- **Contact:** use *Message customer on WhatsApp* (or email) and quote the reference.
+
+Older enquiries (before online payment) keep the old process: agree payment
+with the customer yourself before starting production.
 
 ## Acceptance checks before launch
 
@@ -26,9 +49,9 @@ A saved enquiry is not proof of payment. Confirm the deposit and production agre
 - Add a draft dress with photos, edit its price, reorder/change the cover, delete a photo and confirm drafts stay hidden.
 - Publish a reviewed dress and check it on the public collection/product page; then restore its intended visibility.
 - On Android and iPhone, check navigation, gallery swipes, image layout, WhatsApp links and the keyboard/form experience.
-- With an approved test dress, complete standard/custom fit flows, check validation, save an enquiry and verify its details/status in Studio.
+- With an approved test dress, complete standard/custom fit flows, pay with a Stripe test card and verify payment, address and status in Studio (see [payments](payments.md)).
 - Retry a submission after a network interruption and verify the same reference; never use a real customer's details for tests.
-- Confirm client prices, sizes, shipping/payment policies, privacy contact and retention expectations.
+- Work through [launch-todo.md](launch-todo.md).
 
 See [client questions](client-questions.md) and [deployment checklist](deployment.md). Database setup is already applied; do not rerun setup.sql.
 

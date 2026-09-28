@@ -21,3 +21,11 @@ Only one Studio account is currently allowed. Replacing the account requires an 
 The monthly reference capacity is 9,999; overflow fails instead of generating duplicate references. Never reset counters or delete real customer enquiries to make a test pass. Database backups and Storage object backups must both be verified. See [deployment](../docs/deployment.md) and [security review](../docs/security-review.md).
 
 Update: the user has now applied gallery-hardening.sql successfully. The live cleanup RPC is available and denies anonymous access. No need to rerun the upgrade; signed-in acceptance testing remains.
+
+## Pending: payments upgrade (2026-09-28)
+
+Run the entire `payments-upgrade.sql` once in a new SQL Editor query as postgres,
+**before deploying the matching code**. It is additive and transactional: existing
+orders become `payment_status = 'enquiry'` (never assumed paid). Verify with
+`node --env-file=.env.local scripts/check-database.mjs`. Tested in
+`tests/payments-database.test.ts`. See [payments](../docs/payments.md).

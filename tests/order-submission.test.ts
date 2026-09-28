@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import { stableJson } from "@/lib/orders/submission";
 import products from "@/data/products.preview.json";
@@ -7,8 +7,10 @@ const mocks = vi.hoisted(() => ({
   queue: [] as { data: unknown; error: unknown }[],
   insert: vi.fn(),
   product: {} as Record<string, unknown>,
+  checkout: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/payments/checkout", () => ({ startCheckout: mocks.checkout }));
 vi.mock("@/lib/orders/rate-limit", () => ({ allowOrderAttempt: () => true }));
 vi.mock("@/lib/supabase/admin", () => ({
   orderServiceClient: () => ({
@@ -51,7 +53,7 @@ const body = () => ({
     name: "Test",
     email: "test@example.com",
     whatsapp: "+447700900123",
-    country: "United Kingdom",
+    country: "GB",
   },
 });
 const request = (value: unknown) =>
@@ -64,6 +66,8 @@ function saved() {
   const input = body();
   return {
     reference: "AF-2609-0001",
+    public_token: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    payment_status: "enquiry",
     product_snapshot: {
       product,
       submission_hash: createHash("sha256")
@@ -79,6 +83,7 @@ function saved() {
     email: "test@example.com",
     whatsapp: "+447700900123",
     country: "United Kingdom",
+    country_code: "GB",
     notes: "",
   };
 }
@@ -101,7 +106,11 @@ it("persists server-priced enquiries before returning a reference", async () => 
   expect((await r.json()).summary).toContain("Reference: AF-2609-0001");
   expect(mocks.insert.mock.calls[0][0]).toMatchObject({
     price_usd: 180,
-    deposit_percent: 50,
+    total_cents: 18000,
+    currency: "usd",
+    payment_status: "enquiry",
+    country: "United Kingdom",
+    country_code: "GB",
     measurements: {},
   });
 });
@@ -149,4 +158,51 @@ it("rejects unsupported sizes before insertion", async () => {
     )
   ).toHaveProperty("status", 400);
   expect(mocks.insert).not.toHaveBeenCalled();
+});
+
+describe("with online payment switched on", () => {
+  beforeEach(() => {
+    vi.stubEnv("PAYMENTS_ENABLED", "true");
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_123");
+    vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_123");
+    mocks.checkout.mockReset();
+  });
+  afterEach(() => vi.unstubAllEnvs());
+  const online = () => ({ ...saved(), payment_status: "awaiting_payment" });
+  it("requires the terms acknowledgement", async () => {
+    expect((await POST(request(body()))).status).toBe(400);
+    expect(mocks.insert).not.toHaveBeenCalled();
+  });
+  it("saves an unpaid order with a server total and returns the Stripe link", async () => {
+    mocks.queue = [
+      { data: null, error: null },
+      { data: online(), error: null },
+    ];
+    mocks.checkout.mockResolvedValue({
+      status: "redirect",
+      url: "https://checkout.stripe.com/c/pay/cs_test",
+    });
+    const r = await POST(request({ ...body(), acceptedTerms: true }));
+    expect(r.status).toBe(200);
+    expect(await r.json()).toMatchObject({
+      reference: "AF-2609-0001",
+      checkoutUrl: "https://checkout.stripe.com/c/pay/cs_test",
+    });
+    expect(mocks.insert.mock.calls[0][0]).toMatchObject({
+      payment_status: "awaiting_payment",
+      total_cents: 18000,
+      deposit_percent: 100,
+    });
+  });
+  it("keeps the saved order and offers a retry link when Stripe fails", async () => {
+    mocks.queue = [{ data: online(), error: null }];
+    mocks.checkout.mockRejectedValue(new Error("stripe down"));
+    const r = await POST(request({ ...body(), acceptedTerms: true }));
+    expect(r.status).toBe(200);
+    const payload = await r.json();
+    expect(payload.checkoutUrl).toBeUndefined();
+    expect(payload.payUrl).toBe(
+      "/checkout/pay/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+    );
+  });
 });

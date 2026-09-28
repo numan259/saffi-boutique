@@ -1,8 +1,7 @@
 # Studio sign-in setup
 
 The assigned account is `numanraza259@gmail.com`. Database assignment is complete.
-The user confirmed successful real-account sign-in and sign-out. The instructions
-below are retained for setup and recovery; there is no need to repeat them now.
+No password has been set and no email was sent by the implementation work.
 
 ## Local setup
 
@@ -37,8 +36,8 @@ Session refresh applies to Studio/Auth routes; private responses are not cached.
 Studio has no public navigation link and is excluded from indexing.
 
 Automated tests cover anonymous, expired, wrong-account and unverified access.
-Real-account sign-in and sign-out are confirmed by the user. Mailbox recovery
-and session expiry still need dedicated end-to-end verification. Product editing is available at `/studio/products`; photo management and order enquiries are also available in Studio.
+Real mailbox recovery, authenticated browser access, session expiry and sign-out
+still need end-to-end verification. Product/photo/order management is not built yet.
 
 Implementation references: [Supabase SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client),
 [password authentication](https://supabase.com/docs/guides/auth/passwords).

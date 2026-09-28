@@ -31,7 +31,7 @@ export const getProducts = cache(async (): Promise<Product[]> => {
         .map(image => `/api/catalogue-images/${image.id}`),
       customisable: Array.isArray(p.customisable) ? p.customisable : [],
       production_days: p.production_max_days,
-      accent: "#173f7a",
+      accent: "#1a0f1c",
     }));
 });
 export async function getProduct(slug: string): Promise<Product | undefined> {

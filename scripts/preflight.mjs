@@ -1,3 +1,4 @@
+import fs from "node:fs";
 const errors = [];
 const required = [
   "NEXT_PUBLIC_SITE_URL",
@@ -30,6 +31,32 @@ try {
     errors.push("Launch requires the real HTTPS domain");
 } catch {
   errors.push("Site URL is invalid");
+}
+// Online payments (Stripe). Keys are checked for shape only and never printed.
+const launch = process.argv.includes("--launch");
+const payments = process.env.PAYMENTS_ENABLED === "true";
+const stripeKey = process.env.STRIPE_SECRET_KEY || "";
+if (payments) {
+  if (!/^sk_(test|live)_/.test(stripeKey))
+    errors.push("PAYMENTS_ENABLED is true but STRIPE_SECRET_KEY is missing or not a secret key");
+  if (!(process.env.STRIPE_WEBHOOK_SECRET || "").startsWith("whsec_"))
+    errors.push("PAYMENTS_ENABLED is true but STRIPE_WEBHOOK_SECRET is missing");
+}
+for (const [name, value] of Object.entries(process.env))
+  if (name.startsWith("NEXT_PUBLIC_") && /^(sk|rk)_(test|live)_|^whsec_/.test(value || ""))
+    errors.push(`${name} exposes a Stripe secret to browsers`);
+if (launch) {
+  if (!payments) errors.push("Launch requires PAYMENTS_ENABLED=true");
+  if (!stripeKey.startsWith("sk_live_"))
+    errors.push("Launch requires a live Stripe key (sk_live_...)");
+  const business = fs.readFileSync("lib/business.ts", "utf8");
+  for (const field of ["legalName", "address", "supportEmail", "governingLaw"])
+    if (new RegExp(`${field}: ""`).test(business))
+      errors.push(`lib/business.ts: ${field} is blank`);
+  if (/policiesReviewed: false/.test(business))
+    errors.push("lib/business.ts: policiesReviewed is false");
+  if (process.env.INDEXING_ENABLED !== "true")
+    errors.push("Launch requires INDEXING_ENABLED=true on the real domain");
 }
 if (Number(process.versions.node.split(".")[0]) < 22)
   errors.push("Node.js 22 or later is required");

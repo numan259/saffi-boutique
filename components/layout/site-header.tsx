@@ -3,8 +3,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { BrandLockup } from "./brand";
 
-export function SiteHeader() {
+export function SiteHeader({ emblemSrc }: { emblemSrc?: string | null }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = usePathname();
   const navItems = [
@@ -16,13 +17,13 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Link href="/" className="wordmark" onClick={() => setMenuOpen(false)}>
-          <span className="wordmark-mark">آ</span>
-          <span>
-            Saffi
-            <br />
-            Boutique
-          </span>
+        <Link
+          href="/"
+          className="wordmark"
+          aria-label="Saffi Boutique home"
+          onClick={() => setMenuOpen(false)}
+        >
+          <BrandLockup emblemSrc={emblemSrc} />
         </Link>
         <nav
           className={`main-nav ${menuOpen ? "main-nav--open" : ""}`}

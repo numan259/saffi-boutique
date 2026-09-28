@@ -5,16 +5,8 @@ export const site = {
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "923259926807",
   productionTime: "2–3 weeks",
   deliveryRegion: "European countries and the USA",
-  depositPercent: 50,
+  tagline: "Dress to impress",
 };
-export function paymentSplit(price: number) {
-  const totalCents = Math.round(price * 100);
-  const depositCents = Math.round((totalCents * site.depositPercent) / 100);
-  return {
-    deposit: depositCents / 100,
-    balance: (totalCents - depositCents) / 100,
-  };
-}
 export const categoryLabels: Record<string, string> = {
   all: "All pieces",
   formal: "Formalwear",

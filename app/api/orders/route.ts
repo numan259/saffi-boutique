@@ -4,9 +4,12 @@ import { orderServiceClient } from "@/lib/supabase/admin";
 import { readLimitedBody } from "@/lib/request-body";
 import { submissionSchema, stableJson } from "@/lib/orders/submission";
 import { validateOrder, type OrderDraft } from "@/lib/orders/validation";
-import { orderSummary } from "@/lib/orders/summary";
+import { countryName, orderSummary } from "@/lib/orders/summary";
 import { allowOrderAttempt } from "@/lib/orders/rate-limit";
 import { whatsappLink } from "@/lib/site";
+import { currency, orderTotals } from "@/lib/commerce";
+import { paymentsEnabled } from "@/lib/payments/config";
+import { startCheckout } from "@/lib/payments/checkout";
 import type { Product } from "@/lib/types";
 import { logFailure } from "@/lib/safe-log";
 
@@ -14,6 +17,8 @@ const reply = (body: object, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 type SavedOrder = {
   reference: string;
+  public_token: string;
+  payment_status: string;
   product_snapshot: {
     product: Product;
     submission_hash: string;
@@ -28,17 +33,31 @@ type SavedOrder = {
   email: string;
   whatsapp: string;
   country: string;
+  country_code: string | null;
   notes: string;
 };
-function confirmation(row: SavedOrder, hash: string) {
+async function confirmation(row: SavedOrder, hash: string) {
   if (row.product_snapshot.submission_hash !== hash)
     return reply(
       {
         error:
-          "This submission key was already used for different details. Refresh before sending a new enquiry.",
+          "This submission key was already used for different details. Refresh before sending a new order.",
       },
       409
     );
+  const payUrl = `/checkout/pay/${row.public_token}`;
+  if (row.payment_status !== "enquiry") {
+    // Online order: send the customer to Stripe. The order is already saved, so
+    // a Stripe failure leaves a working retry link rather than a lost order.
+    try {
+      const checkout = await startCheckout(row.public_token);
+      if (checkout.status === "redirect")
+        return reply({ reference: row.reference, checkoutUrl: checkout.url, payUrl });
+    } catch {
+      logFailure("checkout_start_failed");
+    }
+    return reply({ reference: row.reference, payUrl });
+  }
   const draft: OrderDraft = {
     fit: row.fit_type,
     unit: row.measurement_unit,
@@ -48,7 +67,7 @@ function confirmation(row: SavedOrder, hash: string) {
     name: row.customer_name,
     email: row.email,
     whatsapp: row.whatsapp,
-    country: row.country,
+    country: row.country_code || row.country,
     notes: row.notes,
   };
   const summary = row.product_snapshot.summary
@@ -75,13 +94,22 @@ export async function POST(request: Request) {
       new TextDecoder().decode(await readLimitedBody(request, 32768))
     );
   } catch {
-    return reply({ error: "Invalid or oversized enquiry." }, 400);
+    return reply({ error: "Invalid or oversized order." }, 400);
   }
   const parsed = submissionSchema.safeParse(input);
   if (!parsed.success)
-    return reply({ error: "Check the enquiry fields and try again." }, 400);
+    return reply({ error: "Check the order fields and try again." }, 400);
   const body = parsed.data;
-  const hash = createHash("sha256").update(stableJson(body)).digest("hex");
+  const online = paymentsEnabled();
+  if (online && body.acceptedTerms !== true)
+    return reply(
+      { error: "Please accept the terms and refund policy to continue." },
+      400
+    );
+  // The acknowledgement is not part of the order, so retries hash the same.
+  const hashed: Partial<typeof body> = { ...body };
+  delete hashed.acceptedTerms;
+  const hash = createHash("sha256").update(stableJson(hashed)).digest("hex");
   try {
     const db = orderServiceClient();
     const existing = await db
@@ -91,7 +119,7 @@ export async function POST(request: Request) {
       .maybeSingle();
     if (existing.error)
       return reply(
-        { error: "Unable to check this enquiry. Retry using the same form." },
+        { error: "Unable to check this order. Retry using the same form." },
         503
       );
     if (existing.data) return confirmation(existing.data as SavedOrder, hash);
@@ -100,8 +128,7 @@ export async function POST(request: Request) {
     if (!allowOrderAttempt(createHash("sha256").update(ip).digest("hex")))
       return reply(
         {
-          error:
-            "Too many enquiries. Please wait ten minutes before trying again.",
+          error: "Too many orders. Please wait ten minutes before trying again.",
         },
         429
       );
@@ -129,7 +156,7 @@ export async function POST(request: Request) {
       price_usd: Number(row.price_usd),
       images: [],
       production_days: row.production_max_days,
-      accent: "#173f7a",
+      accent: "#1a0f1c",
     };
     const validated = validateOrder(body.draft, product);
     if (!validated.draft)
@@ -142,6 +169,7 @@ export async function POST(request: Request) {
         400
       );
     const d = validated.draft;
+    const totals = orderTotals(product.price_usd);
     const saved = await db
       .from("orders")
       .insert({
@@ -150,10 +178,14 @@ export async function POST(request: Request) {
         product_snapshot: {
           product,
           submission_hash: hash,
-          summary: orderSummary(product, d),
+          summary: orderSummary(product, d, undefined, online),
         },
         price_usd: product.price_usd,
-        deposit_percent: 50,
+        deposit_percent: 100,
+        currency,
+        shipping_cents: totals.shippingCents,
+        total_cents: totals.totalCents,
+        payment_status: online ? "awaiting_payment" : "enquiry",
         fit_type: d.fit,
         measurement_unit: d.unit,
         size: d.fit === "standard" ? d.size : null,
@@ -162,7 +194,8 @@ export async function POST(request: Request) {
         customer_name: d.name,
         email: d.email,
         whatsapp: d.whatsapp,
-        country: d.country,
+        country: countryName(d.country),
+        country_code: d.country,
         notes: d.notes,
       })
       .select("*")
@@ -179,8 +212,7 @@ export async function POST(request: Request) {
       logFailure("order_insert_failed", saved.error?.code);
       return reply(
         {
-          error:
-            "Your enquiry could not be confirmed. Retry using this same form.",
+          error: "Your order could not be saved. Retry using this same form.",
         },
         503
       );
@@ -191,7 +223,7 @@ export async function POST(request: Request) {
     return reply(
       {
         error:
-          "Enquiry service is unavailable. Your details remain in this form; please retry.",
+          "Order service is unavailable. Your details remain in this form; please retry.",
       },
       503
     );
