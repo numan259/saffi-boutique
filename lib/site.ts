@@ -1,7 +1,24 @@
+// Public address used in WhatsApp messages, Stripe return links, auth emails and
+// SEO. NEXT_PUBLIC_SITE_URL wins, except that a localhost value is ignored on
+// Vercel, where the project's production domain (set by Vercel) is used instead.
+// Env names are written out in full so Next.js can inline them in the browser.
+export function resolveSiteUrl(
+  configured: string | null | undefined = process.env.NEXT_PUBLIC_SITE_URL,
+  vercelDomain: string | null | undefined = process.env
+    .NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+) {
+  const local = !configured || /\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(configured);
+  if (configured && !(local && vercelDomain))
+    return configured.replace(/\/+$/, "");
+  if (vercelDomain) return `https://${vercelDomain.replace(/^https?:\/\//, "")}`;
+  return "http://localhost:3000";
+}
+
 export const site = {
   name: "Saffi Boutique",
   description: "Handmade Afghan clothing, made to order in Pakistan.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  url: resolveSiteUrl(),
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "923259926807",
   productionTime: "2–3 weeks",
   deliveryRegion: "European countries and the USA",

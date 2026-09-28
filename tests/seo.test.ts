@@ -21,3 +21,19 @@ it("lists public pages and published products only when indexing is enabled", as
   expect(urls.some(url => /studio|order|auth|checkout/.test(url))).toBe(false);
   expect(robots().sitemap).toBe("https://saffi.example/sitemap.xml");
 });
+
+it("never sends customers to localhost from a Vercel deployment", async () => {
+  const { resolveSiteUrl } =
+    await vi.importActual<typeof import("@/lib/site")>("@/lib/site");
+  expect(resolveSiteUrl("https://saffi.example/", null)).toBe("https://saffi.example");
+  expect(resolveSiteUrl("http://localhost:3000", "saffi-boutique.vercel.app")).toBe(
+    "https://saffi-boutique.vercel.app"
+  );
+  expect(resolveSiteUrl(null, "saffi-boutique.vercel.app")).toBe(
+    "https://saffi-boutique.vercel.app"
+  );
+  expect(resolveSiteUrl("https://saffi.example", "saffi-boutique.vercel.app")).toBe(
+    "https://saffi.example"
+  );
+  expect(resolveSiteUrl(null, null)).toBe("http://localhost:3000");
+});
