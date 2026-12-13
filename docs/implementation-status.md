@@ -1,6 +1,6 @@
 # Production implementation status
 
-Updated 2026-09-28 against the [production launch plan](../Saffi%20Boutique%20-%20Production%20Launch%20Plan.md).
+Updated 2026-09-28 against the production launch plan (local-only notes).
 What is left is listed in [launch-todo.md](launch-todo.md).
 
 Decisions (2026-09-28): **100% payment upfront** through Stripe hosted Checkout

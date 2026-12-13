@@ -1,6 +1,6 @@
 # Launch TODO — what is left
 
-Updated 2026-09-28. The code for the [production launch plan](../Saffi%20Boutique%20-%20Production%20Launch%20Plan.md)
+Updated 2026-09-28. The code for the production launch plan (local-only notes)
 is built and tested. What remains is **answers and accounts**, plus a few
 mechanical steps. Each item says exactly where the answer goes.
 
@@ -65,6 +65,6 @@ Stripe keys are refused.
   and `/api/checkout` if you run more than one instance.
 - No external error monitoring (e.g. Sentry). Stripe emails the account owner
   when webhooks keep failing; Studio shows unmatched/duplicate payments.
-- Shabir's own Studio login (currently numanraza259@gmail.com is the only admin);
+- Shabir's own Studio login (currently access is limited to one configured administrator);
   see [studio-login.md](studio-login.md).
 - Deferred by design: cart, customer accounts, discount codes, dashboards.

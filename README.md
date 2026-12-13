@@ -39,4 +39,4 @@ Published pages read Supabase with anonymous RLS. Server-only credentials handle
 
 **What is left before launch:** [docs/launch-todo.md](docs/launch-todo.md).
 
-See [phase status](docs/implementation-status.md), [Studio guide](docs/studio-guide.md), [client questions](docs/client-questions.md), [security review](docs/security-review.md) and [deployment instructions](docs/deployment.md). The production Node artifact is tested locally; external hosting and final launch review remain outstanding.
+See [phase status](docs/implementation-status.md), [Studio guide](docs/studio-guide.md), client questions (local-only notes), [security review](docs/security-review.md) and [deployment instructions](docs/deployment.md). The production Node artifact is tested locally; external hosting and final launch review remain outstanding.

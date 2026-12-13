@@ -8,4 +8,4 @@ The original React/Vite demo is retained in `client/` as a reference. Changes th
 
 Start: `pnpm dev`. Verify: `pnpm check`, `pnpm lint`, `pnpm test`, `pnpm build`.
 
-Business details needing review are recorded in [needs-your-correction.md](docs/needs-your-correction.md).
+Business details needing review are recorded in needs-your-correction.md (local-only notes).

@@ -1,3 +1,4 @@
+-- Public template: replace studio-admin@example.com with your intended admin email before running.
 -- Run this entire file in a NEW Supabase SQL Editor query as postgres.
 -- setup.sql has already been applied; do not run it again.
 -- Assigns the existing Auth account. Does not send email or set a password.
@@ -9,7 +10,7 @@ declare
   existing_admin uuid;
 begin
   select id into strict selected_user from auth.users
-    where lower(email) = 'numanraza259@gmail.com';
+    where lower(email) = 'studio-admin@example.com';
 
   lock table saffi_private.studio_admin in exclusive mode;
   select user_id into existing_admin from saffi_private.studio_admin;
@@ -27,4 +28,4 @@ end;
 $$;
 
 commit;
-select 'Studio access assigned to numanraza259@gmail.com. Password and email verification setup still required before login.' as result;
+select 'Studio access assigned to studio-admin@example.com. Password and email verification setup still required before login.' as result;

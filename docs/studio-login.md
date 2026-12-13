@@ -1,6 +1,6 @@
 # Studio sign-in setup
 
-The assigned account is `numanraza259@gmail.com`. Database assignment is complete.
+The Studio administrator is configured privately. Database assignment is complete.
 No password has been set and no email was sent by the implementation work.
 
 ## Local setup

@@ -53,7 +53,7 @@ with the customer yourself before starting production.
 - Retry a submission after a network interruption and verify the same reference; never use a real customer's details for tests.
 - Work through [launch-todo.md](launch-todo.md).
 
-See [client questions](client-questions.md) and [deployment checklist](deployment.md). Database setup is already applied; do not rerun setup.sql.
+See client questions (local-only notes) and [deployment checklist](deployment.md). Database setup is already applied; do not rerun setup.sql.
 
 ## Descriptions and reporting problems
 

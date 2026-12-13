@@ -120,3 +120,37 @@ client/public/__manus__/version.json
 # Local AI assistant instructions
 AGENTS.md
 CLAUDE.md
+
+# Generated Next.js types and static exports
+next-env.d.ts
+/out/
+
+# Local service state and assistant configuration
+/supabase/.temp/
+/supabase/.branches/
+.claude/
+.codex/
+.mcp.json
+
+# Private credentials and local certificates
+*.pem
+*.key
+*.p12
+*.pfx
+.envrc
+
+# Local test reports and Python caches
+/test-results/
+/playwright-report/
+__pycache__/
+*.py[cod]
+
+# Internal client planning (keep local copies)
+/Saffi Boutique - Production Launch Plan.md
+/docs/client-questions.md
+/docs/needs-your-correction.md
+
+# Historical one-off scaffolding and change notes
+/apply_saffi_phase2.py
+/template.json
+/PHASE2-CHANGES.md

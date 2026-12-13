@@ -1,6 +1,6 @@
 # Supabase database
 
-The current project's `setup.sql` foundation and `assign-studio-admin.sql` assignment have already been applied. **Do not rerun setup.sql.** The user confirmed sign-in/sign-out for numanraza259@gmail.com.
+The current project's `setup.sql` foundation and `assign-studio-admin.sql` assignment have already been applied. **Do not rerun setup.sql.** The user confirmed sign-in/sign-out for the configured Studio administrator.
 
 The website now reads the live published catalogue and saves eligible enquiries. Private Storage contains the imported photos. Public access uses an RLS-checked image route, not public bucket URLs.
 

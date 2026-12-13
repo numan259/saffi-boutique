@@ -20,7 +20,7 @@ it("assigns the selected account, permits retries and refuses replacement or mis
     await expect(db.exec(sql)).rejects.toThrow(/no Auth account/);
     await db.exec("rollback");
     await db.query("insert into auth.users values ($1, $2), ($3, $4)", [
-      selected, "numanraza259@gmail.com", other, "other@example.com",
+      selected, "studio-admin@example.com", other, "other@example.com",
     ]);
     await db.exec(sql);
     await db.exec(sql);
